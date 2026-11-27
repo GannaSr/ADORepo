@@ -1,0 +1,62 @@
+Keep one current architecture diagram
+
+Update Hybrid_ML_GenAI_Architecture_v1.5 so it is the authoritative/latest Visio.
+Ensure the Cheque Clearing and Hybrid architecture views are synchronized so reviewers are looking at the same design.
+
+Make observability explicit
+
+Show Application Insights → Log Analytics → existing Event Hub/Cribl path → Splunk.
+Behrooz Hosseini specifically noted that Cribl was missing from the diagram he was viewing.
+The intent is not to replace Application Insights, but to extend the monitoring path through to Splunk.
+
+Show application traces/logs flowing into Application Insights
+
+Container Apps/custom applications should send the required traces and logs into Application Insights, with Log Analytics providing the downstream connection into the enterprise monitoring path.
+
+Update old component/icons
+
+He called out older architecture content and specifically asked to update components so that the design correctly shows the Container App where that is now the implementation.
+Remove or replace outdated components rather than leaving old architecture patterns in the current diagram.
+
+Make the processing/data path clear
+
+The architecture should clearly show the application/job processing data and writing results to the relevant stores, including Databricks, Azure SQL, Cosmos DB, and Blob Storage where applicable.
+For now, he said not to block delivery while the team revisits whether some SQL/Cosmos outputs should eventually go back into Databricks.
+
+Represent the T24 write-back as an isolated component
+
+Rather than hiding T24 update logic inside the web application, show a separate Container App/process that takes the final result/status from Azure SQL and writes it to T24.
+The connection mechanism and SSO/access path should be visible in the architecture.
+
+Clarify the T24 decision flow
+
+The target design may eventually support two paths:
+high-confidence/no-exception results → potentially automatic T24 update
+results requiring review → wait for the reviewer decision, then update T24.
+However, the exact T24 schema/format and business rules still need confirmation before treating this as final.
+
+Treat Hybrid AI + ML as an extension/sub-pattern of the MLOps architecture.
+ Keep the existing ML lifecycle such as build → register → deploy → endpoint, then add GenAI/AI capabilities from Azure AI Foundry and Microsoft AI services around it.
+
+Make the orchestration layer explicit.
+ Behrooz Hosseini described the Azure Function App as the central orchestration/business-logic layer. The ML endpoint, GenAI/LLM endpoint, agent endpoint, and other AI-service endpoints should feed into this layer rather than appearing as disconnected services.
+
+Add an Interaction/Integration layer for downstream systems such as T24.
+ The current diagram was missing what happens after the AI/ML processing finishes. He specifically wanted the architecture to show the path from the Azure Function App back to T24, including the appropriate SSO/integration mechanism.
+
+Show model results flowing back into the data platform.
+ Add an arrow from the Azure Function App back toward the data layer because model results need to be persisted and made available for downstream use, particularly visualization/reporting.
+
+Show both Azure SQL and Databricks in the output/data layer.
+ His recommendation was to make the pattern flexible:
+
+OLTP / application-oriented model results → Azure SQL
+OLAP / analytical results → Databricks
+
+This avoids designing the architecture as though every model output must go back to Databricks.
+
+Make the API communication pattern visible.
+ The diagram should explicitly show how the Azure Function App communicates with ML, GenAI, agent, and AI-service endpoints, particularly where those calls cross network boundaries. The discussion identified these as REST API communications rather than leaving the arrows unexplained.
+
+Explicitly show API Management and clarify where it sits.
+ Behrooz Hosseini wanted APIM reflected in the architecture because it provides API traffic control, cost management, and governance. There was still a design question with Microsoft architects over whether APIM should sit closer to the endpoints or be invoked from the Azure Function orchestration layer, so that point needed confirmation before finalizing the diagram.
